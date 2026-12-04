@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>LifeFlow — Solve Everyday Friction</title>
+<style>
+:root{--green:#166534;--green-light:#dcfce7;--bg:#f8fafc;--card:#fff;--text:#0f172a;--muted:#64748b;--border:#e2e8f0;--blue:#2563eb;--amber:#b45309}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--text)}
+header{background:linear-gradient(135deg,#166534,#15803d);color:#fff;padding:28px 20px}
+.wrap{max-width:1100px;margin:auto;padding:0 16px}
+h1{margin:0;font-size:28px}p.lead{margin:8px 0 0;opacity:.9}
+nav{display:flex;gap:8px;overflow-x:auto;padding:12px 0;background:#fff;border-bottom:1px solid var(--border);position:sticky;top:0;z-index:10}
+nav button{border:1px solid var(--border);background:#fff;border-radius:999px;padding:9px 14px;font-size:14px;cursor:pointer;white-space:nowrap}
+nav button.active{background:var(--green);color:#fff;border-color:var(--green)}
+main{padding:22px 0 60px}.panel{display:none}.panel.active{display:block}
+.card{background:var(--card);border:1px solid var(--border);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 1px 2px rgba(15,23,42,.04)}
+h2{margin:0 0 6px;font-size:21px}.sub{color:var(--muted);margin:0 0 16px;font-size:14px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 5px}
+input,select,textarea{width:100%;padding:11px;border:1px solid var(--border);border-radius:10px;font-size:14px;background:#fff}
+button.primary{background:var(--green);color:#fff;border:0;border-radius:10px;padding:11px 16px;font-weight:700;cursor:pointer;margin-top:12px}
+button.secondary{background:#fff;color:var(--green);border:1px solid var(--green);border-radius:10px;padding:9px 13px;font-weight:600;cursor:pointer;margin-top:8px}
+.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
+.result{margin-top:14px;padding:14px;border-radius:12px;background:var(--green-light);border:1px solid #bbf7d0}
+.result.warn{background:#fef3c7;border-color:#fde68a}.result.bad{background:#fee2e2;border-color:#fecaca}
+ul{padding-left:18px;margin:8px 0}.item{display:flex;justify-content:space-between;gap:10px;align-items:center;padding:10px;border-bottom:1px solid var(--border)}
+.item:last-child{border-bottom:0}.small{font-size:12px;color:var(--muted)}.pill{font-size:11px;padding:4px 8px;border-radius:999px;background:#e2e8f0}
+.pill.green{background:var(--green-light);color:#166534}.pill.red{background:#fee2e2;color:#991b1b}.pill.amber{background:#fef3c7;color:#92400e}
+.empty{color:var(--muted);font-size:14px;padding:12px 0}
+footer{padding:20px;text-align:center;color:var(--muted);font-size:12px}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1>LifeFlow</h1><p class="lead">One web app for parking, travel, support calls, returns, deliveries, commuting, and group trips.</p></div></header>
+<nav><div class="wrap" style="display:flex;gap:8px">
+<button data-panel="parking" class="active">Parking</button>
+<button data-panel="transit">Transit</button>
+<button data-panel="calls">Call Queue</button>
+<button data-panel="returns">Returns</button>
+<button data-panel="deliveries">Deliveries</button>
+<button data-panel="commute">Commute</button>
+<button data-panel="trips">Group Trips</button>
+</div></nav>
+<main><div class="wrap">
+
+<section id="parking" class="panel active">
+<div class="card"><h2>Parking Rules Checker</h2><p class="sub">Enter the rules printed on the parking sign and check whether you can park.</p>
+<div class="row"><div><label>Day</label><select id="parkDay"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option><option>Saturday</option><option>Sunday</option></select></div>
+<div><label>Arrival time</label><input id="parkArrive" type="time" value="10:00"></div>
+<div><label>Duration (hours)</label><input id="parkHours" type="number" min="0.5" step="0.5" value="2"></div></div>
+<label>Parking rules</label><textarea id="parkRules" rows="4" placeholder="Example: Mon-Sat 8am-6pm, 2 hours max. No parking Sunday. Permit holders exempt."></textarea>
+<button class="primary" onclick="checkParking()">Check parking</button><div id="parkResult"></div></div></section>
+
+<section id="transit" class="panel">
+<div class="card"><h2>Transit Delay Planner</h2><p class="sub">Save routes, set departure reminders, and track delay risks.</p>
+<div class="row"><div><label>Route name</label><input id="routeName" placeholder="Home to Office"></div>
+<div><label>Departure time</label><input id="routeTime" type="time" value="08:30"></div>
+<div><label>Delay risk</label><select id="routeRisk"><option>Low</option><option>Medium</option><option>High</option></select></div></div>
+<button class="primary" onclick="addRoute()">Save route</button>
+<div id="routeList"></div></div></section>
+
+<section id="calls" class="panel">
+<div class="card"><h2>Support Call Queue</h2><p class="sub">Track support calls, reference numbers, and follow-up dates.</p>
+<div class="row"><div><label>Company</label><input id="callCompany" placeholder="Bank / insurer / airline"></div>
+<div><label>Reference number</label><input id="callRef" placeholder="Case or ticket ID"></div>
+<div><label>Follow-up date</label><input id="callDate" type="date"></div></div>
+<label>Issue</label><textarea id="callIssue" rows="2" placeholder="What do you need to resolve?"></textarea>
+<button class="primary" onclick="addCall()">Save call</button><div id="callList"></div></div></section>
+
+<section id="returns" class="panel">
+<div class="card"><h2>Returns, Refunds & Warranties</h2><p class="sub">Never miss a return window, refund deadline, or warranty expiry.</p>
+<div class="row"><div><label>Item</label><input id="retItem" placeholder="Headphones"></div>
+<div><label>Store</label><input id="retStore" placeholder="Amazon"></div>
+<div><label>Purchase date</label><input id="retDate" type="date"></div>
+<div><label>Deadline</label><input id="retDeadline" type="date"></div></div>
+<label>Type</label><select id="retType"><option>Return</option><option>Refund</option><option>Warranty</option></select>
+<button class="primary" onclick="addReturn()">Add deadline</button><div id="returnList"></div></div></section>
+
+<section id="deliveries" class="panel">
+<div class="card"><h2>Delivery Tracker</h2><p class="sub">Track parcels from different couriers in one place.</p>
+<div class="row"><div><label>Courier</label><input id="delCourier" placeholder="Blue Dart / Delhivery"></div>
+<div><label>Tracking ID</label><input id="delId" placeholder="Tracking number"></div>
+<div><label>Expected date</label><input id="delDate" type="date"></div></div>
+<label>Delivery notes</label><input id="delNotes" placeholder="Leave with security / call before delivery">
+<button class="primary" onclick="addDelivery()">Track delivery</button><div id="deliveryList"></div></div></section>
+
+<section id="commute" class="panel">
+<div class="card"><h2>Commute Comparator</h2><p class="sub">Compare travel options by time, cost, safety, and emissions.</p>
+<div class="row"><div><label>Option name</label><input id="comName" placeholder="Metro + walk"></div>
+<div><label>Time (minutes)</label><input id="comTime" type="number" value="35"></div>
+<div><label>Cost (₹)</label><input id="comCost" type="number" value="40"></div>
+<div><label>Safety (1-5)</label><input id="comSafety" type="number" min="1" max="5" value="4"></div>
+<div><label>CO₂ (kg)</label><input id="comCO2" type="number" step="0.1" value="0.4"></div></div>
+<button class="primary" onclick="addCommute()">Add option</button>
+<button class="secondary" onclick="recommendCommute()">Recommend best option</button><div id="commuteList"></div></div></section>
+
+<section id="trips" class="panel">
+<div class="card"><h2>Group Trip Planner</h2><p class="sub">Vote on dates and destinations, manage packing, and split expenses.</p>
+<div class="row"><div><label>Trip name</label><input id="tripName" placeholder="Goa trip"></div>
+<div><label>Date option</label><input id="tripDate" type="date"></div>
+<div><label>Destination option</label><input id="tripPlace" placeholder="Goa"></div></div>
+<button class="primary" onclick="addTripOption()">Add option</button>
+<div id="tripOptions"></div></div>
+<div class="card"><h2>Shared expenses</h2>
+<div class="row"><div><label>Paid by</label><input id="expBy" placeholder="Riya"></div>
+<div><label>Amount (₹)</label><input id="expAmount" type="number" value="1000"></div>
+<div><label>For</label><input id="expFor" placeholder="Hotel"></div></div>
+<button class="primary" onclick="addExpense()">Add expense</button><div id="expenseList"></div></div></section>
+
+</div></main>
+<footer>LifeFlow prototype • Data is stored only in your browser’s local storage.</footer>
+<script>
+const $=id=>document.getElementById(id);
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));document.querySelectorAll('.panel').forEach(x=>x.classList.remove('active'));b.classList.add('active');$(b.dataset.panel).classList.add('active')});
+const load=(k,d)=>JSON.parse(localStorage.getItem(k)||d),save=(k,v)=>localStorage.setItem(k,JSON.stringify(v));
+function daysUntil(d){if(!d)return null;const t=new Date(d+'T23:59:59'),n=new Date();return Math.ceil((t-n)/86400000)}
+function status(d){const n=daysUntil(d);if(n===null)return['Unknown',''];if(n<0)return['Expired','red'];if(n<=2)return['Urgent','red'];if(n<=7)return['Soon','amber'];return['On track','green']}
+function checkParking(){const rules=$('parkRules').value.toLowerCase(),day=$('parkDay').value.toLowerCase(),h=parseFloat($('parkHours').value)||0;if(!rules){$('parkResult').innerHTML='<div class="result warn">Add the rules printed on the sign. This tool does not guess.</div>';return}
+let no=rules.includes('no parking')&&(!rules.includes('except')||!rules.includes(day)),max=rules.match(/(\d+(?:\.\d+)?)\s*hours?/),limit=max?parseFloat(max[1]):null,ok=!no&&(!limit||h<=limit);
+$('parkResult').innerHTML=ok?'<div class="result">Likely allowed. Confirm the sign, markings, and local rules before parking.</div>':'<div class="result bad">Likely not allowed. Do not park here without verifying the sign and local rules.</div>'}
+function addRoute(){const r=load('lf_routes','[]');r.push({name:$('routeName').value,time:$('routeTime').value,risk:$('routeRisk').value});save('lf_routes',r);$('routeName').value='';renderRoutes()}
+function renderRoutes(){const r=load('lf_routes','[]');$('routeList').innerHTML=r.length?r.map(x=>`<div class="item"><div><b>${x.name||'Route'}</b><div class="small">Departure: ${x.time||'—'} • Delay risk: ${x.risk}</div></div><span class="pill ${x.risk==='High'?'red':x.risk==='Medium'?'amber':'green'}">${x.risk}</span></div>`).join(''):'<div class="empty">No saved routes yet.</div>'}
+function addCall(){const c=load('lf_calls','[]');c.push({company:$('callCompany').value,ref:$('callRef').value,date:$('callDate').value,issue:$('callIssue').value});save('lf_calls',c);$('callCompany').value=$('callRef').value=$('callIssue').value='';renderCalls()}
+function renderCalls(){const c=load('lf_calls','[]');$('callList').innerHTML=c.length?c.map(x=>{const[s,c2]=status(x.date);return`<div class="item"><div><b>${x.company||'Support call'}</b><div class="small">${x.ref||'No reference'} • ${x.date||'No follow-up date'}<br>${x.issue||''}</div></div><span class="pill ${c2}">${s}</span></div>`}).join(''):'<div class="empty">No support calls saved.</div>'}
+function addReturn(){const r=load('lf_returns','[]');r.push({item:$('retItem').value,store:$('retStore').value,date:$('retDate').value,deadline:$('retDeadline').value,type:$('retType').value});save('lf_returns',r);$('retItem').value=$('retStore').value='';renderReturns()}
+function renderReturns(){const r=load('lf_returns','[]');$('returnList').innerHTML=r.length?r.map(x=>{const[s,c]=status(x.deadline);return`<div class="item"><div><b>${x.item||'Item'}</b><div class="small">${x.type} • ${x.store||'Store'} • Deadline: ${x.deadline||'—'}</div></div><span class="pill ${c}">${s}</span></div>`}).join(''):'<div class="empty">No return or warranty deadlines saved.</div>'}
+function addDelivery(){const d=load('lf_deliveries','[]');d.push({courier:$('delCourier').value,id:$('delId').value,date:$('delDate').value,notes:$('delNotes').value});save('lf_deliveries',d);$('delCourier').value=$('delId').value=$('delNotes').value='';renderDeliveries()}
+function renderDeliveries(){const d=load('lf_deliveries','[]');$('deliveryList').innerHTML=d.length?d.map(x=>{const[s,c]=status(x.date);return`<div class="item"><div><b>${x.courier||'Courier'}</b><div class="small">${x.id||'No tracking ID'} • Expected: ${x.date||'—'}<br>${x.notes||''}</div></div><span class="pill ${c}">${s}</span></div>`}).join(''):'<div class="empty">No deliveries tracked.</div>'}
+function addCommute(){const c=load('lf_commute','[]');c.push({name:$('comName').value,time:+$('comTime').value||0,cost:+$('comCost').value||0,safety:+$('comSafety').value||3,co2:+$('comCO2').value||0});save('lf_commute',c);$('comName').value='';renderCommute()}
+function renderCommute(){const c=load('lf_commute','[]');$('commuteList').innerHTML=c.length?c.map(x=>`<div class="item"><div><b>${x.name||'Option'}</b><div class="small">${x.time} min • ₹${x.cost} • Safety ${x.safety}/5 • ${x.co2} kg CO₂</div></div><span class="pill">Score ${(100-(x.time*0.4+x.cost*0.2+(5-x.safety)*10+x.co2*20)).toFixed(0)}</span></div>`).join(''):'<div class="empty">No commute options added.</div>'}
+function recommendCommute(){const c=load('lf_commute','[]');if(!c.length){$('commuteList').innerHTML='<div class="empty">Add options first.</div>';return}const best=c.map(x=>({...x,score:100-(x.time*0.4+x.cost*0.2+(5-x.safety)*10+x.co2*20)})).sort((a,b)=>b.score-a.score)[0];$('commuteList').innerHTML=`<div class="result">Recommended: <b>${best.name||'Option'}</b> — best balance of time, cost, safety, and emissions.</div>`+c.map(x=>`<div class="item"><div><b>${x.name||'Option'}</b><div class="small">${x.time} min • ₹${x.cost} • Safety ${x.safety}/5 • ${x.co2} kg CO₂</div></div><span class="pill">Score ${(100-(x.time*0.4+x.cost*0.2+(5-x.safety)*10+x.co2*20)).toFixed(0)}</span></div>`).join('')}
+function addTripOption(){const t=load('lf_trips','[]');t.push({trip:$('tripName').value,date:$('tripDate').value,place:$('tripPlace').value,votes:0});save('lf_trips',t);$('tripDate').value=$('tripPlace').value='';renderTrips()}
+function renderTrips(){const t=load('lf_trips','[]');$('tripOptions').innerHTML=t.length?t.map((x,i)=>`<div class="item"><div><b>${x.place||'Destination'}</b><div class="small">${x.trip||'Trip'} • ${x.date||'Flexible date'}</div></div><button class="secondary" onclick="vote(${i})">Vote (${x.votes})</button></div>`).join(''):'<div class="empty">No trip options yet.</div>'}
+function vote(i){const t=load('lf_trips','[]');t[i].votes++;save('lf_trips',t);renderTrips()}
+function addExpense(){const e=load('lf_expenses','[]');e.push({by:$('expBy').value,amount:+$('expAmount').value||0,forWhat:$('expFor').value});save('lf_expenses',e);$('expBy').value=$('expFor').value='';renderExpenses()}
+function renderExpenses(){const e=load('lf_expenses','[]'),total=e.reduce((s,x)=>s+x.amount,0);$('expenseList').innerHTML=(e.length?e.map(x=>`<div class="item"><div><b>${x.by||'Someone'}</b><div class="small">Paid for ${x.forWhat||'trip'}</div></div><span class="pill">₹${x.amount}</span></div>`).join(''):'<div class="empty">No expenses added.</div>')+`<div class="result">Total shared expenses: <b>₹${total}</b></div>`}
+['parkResult','routeList','callList','returnList','deliveryList','commuteList','tripOptions','expenseList'].forEach(id=>{});
+renderRoutes();renderCalls();renderReturns();renderDeliveries();renderCommute();renderTrips();renderExpenses();
+</script>
+</body></html>
